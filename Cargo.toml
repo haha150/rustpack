@@ -1,6 +1,6 @@
 [package]
 name = "rustpack"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Shellcode packer for authorized penetration testing"
 
@@ -46,3 +46,7 @@ path = "tests/unit/environmental_test.rs"
 [[test]]
 name = "builder_test"
 path = "tests/integration/builder_test.rs"
+
+[[test]]
+name = "pic_test"
+path = "tests/integration/pic_test.rs"

@@ -13,11 +13,11 @@ RustPack is a **code generator**, not a traditional packer. It runs on Linux and
 │  1. Read input payload (shellcode / PE / .NET)              │
 │  2. Encrypt payload with AES-256-CBC (random key + IV)      │
 │  3. Encode ciphertext (integer offsets / wordsplit / etc.)   │
-│  4. Generate a complete Rust loader project in /tmp/         │
-│     • Cargo.toml with windows-sys 0.61.2                    │
-│     • src/main.rs (or lib.rs for DLL outputs)               │
-│  5. Cross-compile with x86_64-pc-windows-gnu (mingw)        │
-│  6. Output the final .exe / .dll / .bin / .ps1              │
+│  4. Generate a complete loader project in /tmp/              │
+│     • Rust PE loader for EXE/DLL/CPL/XLL/service outputs     │
+│     • Freestanding, import-free C backend for native PIC     │
+│  5. Cross-compile with the x64 MinGW toolchain               │
+│  6. Output the final .exe / .dll / flat .bin / .ps1         │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -127,6 +127,22 @@ This prevents accidental exposure of your payload in automated sandbox analysis.
 | `--service` | Service EXE | Windows service binary (SCM compatible) |
 | `--pic` | PIC shellcode | Position-independent code blob |
 | `--ps1` | PowerShell | Randomized PowerShell script loader |
+
+### Native PIC output
+
+Starting with v0.1.1, `--pic` is a genuine flat x64 shellcode backend rather
+than a PE file with a `.bin` extension. It emits an import-free bootstrap that
+walks the PEB to resolve Windows APIs, enforces the kill date and optional
+`Threshold` checks, decrypts the embedded AES-256-CBC payload into newly
+allocated memory, marks it RX, and starts it on a dedicated thread. Returning
+from the PIC entry point makes the blob safe to consume from callback-based
+loaders such as PoolParty and Threadless Injection.
+
+The native backend currently accepts embedded raw shellcode with the default
+encoding and local execution. PE/.NET inputs, staged payload locations,
+hostname/domain keying, PE bypass options, and remote injection subcommands are
+rejected for `--pic` instead of producing an invalid artifact. Remote injection
+should be performed by the loader that consumes the PIC blob.
 
 ---
 

@@ -21,7 +21,7 @@ mod syscalls;
 #[derive(Parser)]
 #[command(name = "RustPack")]
 #[command(about = "Shellcode packer for authorized penetration testing and red team use")]
-#[command(version = "0.1.0")]
+#[command(version)]
 struct Cli {
     /// Input payload path (.bin shellcode, .exe PE, or .NET assembly)
     #[arg(long = "file")]
